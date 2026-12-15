@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tu invitación · Ditalcar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--muted:#6B6456;--line:#E6E2CF;--soft:#F6F3E6;--ok:#2E7D4F;--okbg:#E3F2E8;--ft:"Montserrat","Segoe UI",Arial,sans-serif;--fb:"Inter","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--negro);font-family:var(--fb);font-size:16px;line-height:1.45;min-height:100vh;display:flex;flex-direction:column}
+.top{background:var(--burdeos);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.top .logo{font-family:var(--ft);font-weight:700;font-size:20px;letter-spacing:.5px}
+.top .logo b{color:#fff;background:var(--rojo);padding:2px 8px;border-radius:6px;margin-right:6px}
+.top .sub{font-size:12px;opacity:.8}
+main{flex:1;display:flex;justify-content:center;padding:18px 14px 30px}
+.card{width:100%;max-width:480px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 30px rgba(40,9,10,.10);overflow:hidden}
+.band{background:var(--rojo);color:#fff;padding:12px 18px;font-family:var(--ft);font-weight:600;font-size:13px;letter-spacing:.8px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.band span{opacity:.85;font-weight:600;letter-spacing:0;text-transform:none}
+.body{padding:18px}
+h1{font-family:var(--ft);font-size:22px;margin:0 0 4px}
+.hola{color:var(--muted);margin:0 0 14px}
+.dato{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px dashed var(--line)}
+.dato .ic{font-size:22px;line-height:1.1;text-align:center}
+.dato b{display:block;font-family:var(--ft);font-size:16px}
+.dato small{color:var(--muted)}
+.qrbox{margin:16px 0 8px;padding:16px;border:2px solid var(--line);border-radius:16px;text-align:center;background:var(--soft)}
+.qrbox svg{width:min(62vw,240px);height:auto;display:block;margin:0 auto;background:#fff;padding:8px;border-radius:10px}
+.qrbox .cod{font-family:monospace;font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:1px}
+.aviso{margin-top:12px;padding:12px 14px;border-radius:12px;background:#FBF3D5;border-left:5px solid #B8860B;font-size:14px}
+.aviso b{display:block;font-family:var(--ft);margin-bottom:2px}
+.ok{background:var(--okbg);border-left-color:var(--ok)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{flex:1;min-width:140px;text-align:center;text-decoration:none;color:var(--negro);background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-weight:600;font-size:14px;cursor:pointer;font-family:var(--fb)}
+.btn.pri{background:var(--rojo);color:#fff;border-color:var(--rojo)}
+.pie{text-align:center;color:var(--muted);font-size:12px;padding:0 18px 16px}
+.estado{padding:40px 18px;text-align:center;color:var(--muted)}
+.estado h2{font-family:var(--ft);color:var(--negro)}
+@media (prefers-color-scheme: dark){ body{background:#1A1412;color:#F3EEE3} .card{background:#241C19;border-color:#3C322D} .qrbox{background:#2C2320;border-color:#3C322D} .btn{background:#2C2320;color:#F3EEE3;border-color:#3C322D} .dato small,.hola,.pie,.qrbox .cod{color:#B5AA98} .aviso{background:#3A3215;color:#F3EEE3} .ok{background:#1E3A2A} .dato{border-color:#3C322D} }
+@media print{ .top,.btns,.pie{display:none} body{background:#fff} .card{box-shadow:none;border:none;max-width:none} }
+</style>
+</head>
+<body>
+<div class="top"><div class="logo"><b>D</b>DITALCAR</div><div class="sub">Invitación personal a tu visita</div></div>
+<main><div class="card" id="card"><div class="estado"><h2>Cargando tu invitación…</h2></div></div></main>
+<p class="pie">Ditalcar · Experiencia que te lleva lejos</p>
+<script>
+const SUPABASE_URL = 'https://gqkxcqhlfxaywweyysza.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imdxa3hjcWhsZnhheXd3ZXl5c3phIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0MDU4NTMsImV4cCI6MjEwNjk4MTg1M30.Z5eXtgJYz28AeT6FR4PzQYDqiSn4TNjzsCDMxYkeRTo';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const cap = s => String(s || '').toLowerCase().replace(/(^|\s)([a-záéíóúñ])/g, (m, a, b) => a + b.toUpperCase());
+const fechaTxt = d => { if (!d) return ''; const x = new Date(String(d).slice(0, 10) + 'T12:00:00'); const t = x.toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const estado = (titulo, texto) => { document.getElementById('card').innerHTML = `<div class="estado"><h2>${esc(titulo)}</h2><p>${texto}</p></div>`; };
+/* Cómo llegar: pin exacto de cada sucursal (sin esto Google busca por nombre y a veces manda a otra dirección). Si aparece un local nuevo, agrégalo aquí. */
+const MAPAS = [
+  [/COSTANERA/i, 'https://www.google.com/maps/place/Ditalcar+Cenco+Costanera/@-33.4174089,-70.6100012,727m/data=!3m2!1e3!4b1!4m6!3m5!1s0x9662cf001eb98dd1:0xe904bd800c4f3d75!8m2!3d-33.4174089!4d-70.6074263!16s%2Fg%2F11ntkn7_yl!18m1!1e1'],
+  [/VESPUCIO|AUTOPLAZA/i, 'https://www.google.com/maps/place/AutoPlaza/@-33.5166524,-70.5982347,909m/data=!3m2!1e3!4b1!4m6!3m5!1s0x9662d11231cfd48d:0x330fc4da19592994!8m2!3d-33.5166524!4d-70.5982347!16s%2Fg%2F11j6856py3!5m1!1e1'],
+];
+const mapsDe = suc => { const m = MAPAS.find(([re]) => re.test(suc || '')); return m ? m[1] : 'https://www.google.com/maps/search/' + encodeURIComponent('Ditalcar ' + (suc || '')); };
+const urlQrApp = tok => { const u = new URL('./', location.href); u.hash = 'qr=' + tok; return u.href; };
+function ics(inv) {
+  const d = String(inv.cita_fecha).replace(/-/g, ''), h = (inv.cita_hora || '10:00').slice(0, 5).replace(':', ''), fin = String(+h.slice(0, 2) + 1).padStart(2, '0') + h.slice(2);
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ditalcar//Invitacion//ES', 'BEGIN:VEVENT', `UID:${Date.now()}@ditalcar`, `DTSTART;TZID=America/Santiago:${d}T${h}00`, `DTEND;TZID=America/Santiago:${d}T${fin}00`, `SUMMARY:Visita a Ditalcar ${inv.cita_sucursal || ''}`, `DESCRIPTION:Te atiende ${inv.cita_vendedor || 'tu vendedor'}. Lleva esta invitación.`, `LOCATION:Ditalcar ${inv.cita_sucursal || ''}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(txt); a.download = 'visita_ditalcar.ics'; document.body.appendChild(a); a.click(); a.remove();
+}
+(async () => {
+  const tok = new URLSearchParams(location.search).get('t');
+  if (!tok || !/^[0-9a-f-]{36}$/i.test(tok)) { estado('Invitación no válida', 'Este link no corresponde a una invitación. Si te lo envió nuestro call center, pídele que te lo reenvíe.'); return; }
+  let inv = null;
+  try { const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { db: { schema: 'callcenter' } }); const { data, error } = await sb.rpc('invitacion_qr', { p_token: tok }); if (error) throw error; inv = (data || [])[0]; }
+  catch (e) { estado('No pudimos cargar tu invitación', 'Revisa tu conexión e inténtalo de nuevo. ' + esc(e.message || '')); return; }
+  if (!inv) { estado('Invitación no encontrada', 'Este link ya no es válido. Si tienes dudas, responde el WhatsApp de nuestra ejecutiva.'); return; }
+  const nombre = cap(inv.nombre || ''), primer = nombre.split(' ')[0] || 'Hola';
+  let qr = ''; try { const q = qrcode(0, 'M'); q.addData(urlQrApp(tok)); q.make(); qr = q.createSvgTag(6, 2); } catch (e) { qr = '<p>No se pudo dibujar el QR. Muestra este código al vendedor: <b>' + esc(tok.slice(0, 8).toUpperCase()) + '</b></p>'; }
+  const maps = mapsDe(inv.cita_sucursal);
+  document.getElementById('card').innerHTML = `
+    <div class="band">Invitación personal <span>N° ${esc(tok.slice(0, 8).toUpperCase())}</span></div>
+    <div class="body">
+      <h1>¡Te esperamos, ${esc(primer)}!</h1>
+      <p class="hola">Tu visita quedó confirmada. Esta invitación es <b>100 % personalizada e intransferible</b>: preséntasela al vendedor al llegar.</p>
+      <div class="dato"><div class="ic">📅</div><div><b>${esc(fechaTxt(inv.cita_fecha))}</b><small>a las ${esc((inv.cita_hora || '').slice(0, 5))} hrs</small></div></div>
+      <div class="dato"><div class="ic">📍</div><div><b>Ditalcar ${esc(inv.cita_sucursal || '')}</b><small><a href="${maps}" target="_blank" rel="noopener">Cómo llegar</a></small></div></div>
+      <div class="dato"><div class="ic">👤</div><div><b>${esc(inv.cita_vendedor || 'Tu vendedor')}</b><small>te recibe y te muestra ${esc(inv.modelo ? 'el ' + String(inv.modelo).toUpperCase() : 'el vehículo que te interesa')}</small></div></div>
+      <div class="qrbox">${qr}<div class="cod">MUESTRA ESTE QR AL VENDEDOR</div></div>
+      <div class="aviso ${inv.escaneada ? 'ok' : ''}"><b>${inv.escaneada ? '✔ Invitación ya utilizada' : inv.vigente ? 'Cómo funciona' : 'Esta cita ya no está vigente'}</b>${inv.escaneada ? 'Tu visita quedó registrada. ¡Gracias por venir!' : inv.vigente ? 'Al llegar, el vendedor escanea este código con su celular: así sabemos que llegaste y te atiende de inmediato, sin filas ni explicaciones.' : 'Si quieres reagendar, responde el WhatsApp de nuestra ejecutiva y te buscamos otro horario.'}</div>
+      <div class="btns"><button class="btn pri" id="bCal">📆 Agregar al calendario</button><a class="btn" href="${maps}" target="_blank" rel="noopener">🗺️ Cómo llegar</a></div>
+    </div>`;
+  document.getElementById('bCal').onclick = () => ics(inv);
+})();
+</script>
+</body>
+</html>
